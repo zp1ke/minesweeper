@@ -229,6 +229,12 @@ abstract class L10n {
   /// **'Could not load scores.'**
   String get scoresUnavailable;
 
+  /// No description provided for @scoreSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit the score. Check your connection and try again.'**
+  String get scoreSubmitFailed;
+
   /// No description provided for @scoreSubmitted.
   ///
   /// In en, this message translates to:
@@ -276,12 +282,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Tapping a cell will mark it as clear and long pressing a cell will explore it.'**
   String get toggleOnTapDescription;
-
-  /// No description provided for @user.
-  ///
-  /// In en, this message translates to:
-  /// **'User'**
-  String get user;
 
   /// No description provided for @version.
   ///

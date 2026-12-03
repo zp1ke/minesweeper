@@ -23,7 +23,6 @@ class AppConfig {
   /// Whether a tap opens a cell instead of flagging it.
   bool get exploreOnTap => _exploreOnTap;
 
-  /// Whether a tap opens a cell instead of flagging it.
   set exploreOnTap(bool value) {
     _dirty = _dirty || value != _exploreOnTap;
     _exploreOnTap = value;
@@ -32,7 +31,6 @@ class AppConfig {
   /// Current board size and mine count.
   BoardData get boardData => _boardData;
 
-  /// Current board size and mine count.
   set boardData(BoardData value) {
     _dirty = _dirty || !value.sameAs(_boardData);
     _boardData = value;
@@ -41,7 +39,6 @@ class AppConfig {
   /// Light, dark, or system theme.
   ThemeMode get themeMode => _themeMode;
 
-  /// Light, dark, or system theme.
   set themeMode(ThemeMode value) {
     _dirty = _dirty || value != _themeMode;
     _themeMode = value;
@@ -50,7 +47,6 @@ class AppConfig {
   /// FlexColorScheme palette.
   FlexScheme get flexScheme => _flexScheme;
 
-  /// FlexColorScheme palette.
   set flexScheme(FlexScheme value) {
     _dirty = _dirty || value != _flexScheme;
     _flexScheme = value;
@@ -68,10 +64,7 @@ class AppConfig {
   Future<void> load() async {
     final preferences = await _preferences;
     exploreOnTap = preferences.getBool(_exploreOnTapKey) ?? true;
-    final boardDataJson = preferences.getString(_boardDataKey) ?? '{}';
-    final loaded = BoardData.fromRaw(jsonDecode(boardDataJson))
-      ..clampToPlayable();
-    boardData = loaded;
+    boardData = _loadBoardData(preferences)..clampToPlayable();
     final themeModeStr =
         preferences.getString(_themeModeKey) ?? ThemeMode.system.name;
     themeMode = ThemeMode.values.firstWhere(
@@ -85,6 +78,19 @@ class AppConfig {
       orElse: () => _defaultFlexScheme,
     );
     _dirty = false;
+  }
+
+  /// Decodes the stored board, falling back to defaults on corrupt JSON so a
+  /// bad preference can never crash startup.
+  BoardData _loadBoardData(SharedPreferences preferences) {
+    final boardDataJson = preferences.getString(_boardDataKey) ?? '{}';
+    Object? raw;
+    try {
+      raw = jsonDecode(boardDataJson);
+    } on FormatException {
+      raw = null;
+    }
+    return BoardData.fromRaw(raw);
   }
 
   /// Writes the current settings.

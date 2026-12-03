@@ -66,6 +66,27 @@ Fixes for failures that a debug pass can miss. Done in this tree unless noted.
       not a transaction. Two finishes at once can duplicate a row. Leave it
       unless a device shows a bad list.
 
+## Phase — code-review fixes (next upload)
+
+From [`docs/code-review-2026-11.md`](docs/code-review-2026-11.md). All code
+fixes are in this tree (`1.2.0+12`); analyze, tests, debug APK, R8 release APK,
+and AAB build locally.
+
+- [x] H1 score-submit failure no longer freezes the board (snackbar +
+      Crashlytics).
+- [x] M1 hour-boundary time formatting, with boundary tests.
+- [x] M2 sign-out failure cannot wedge the buttons.
+- [x] M3/M4 startup survives corrupt settings and Firebase-init failure.
+- [x] L1 dead Play Games manifest metadata removed.
+- [x] L2 R8 enabled for release (`android/app/proguard-rules.pro`).
+- [x] L3–L8 dropdown stale id, locale-live labels, unused l10n key, dead
+      script, dependency refresh, dialog context.
+- [ ] Device pass of an **R8 release build** before the next Play upload:
+      install, sign-in, a win, score submit, scores list, Spanish, theme.
+      R8 was not exercised by the `1.2.0+11` device pass.
+- [ ] When `1.2.0+12` ships, update https://sp1ke.dev/minesweeper: the Play
+      Games app id is no longer in the manifest.
+
 ## Phase — release
 
 - [x] Bump `pubspec.yaml` to `1.2.0+11` so `1.1.0+10` is never uploaded twice.

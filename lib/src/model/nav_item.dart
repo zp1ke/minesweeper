@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class NavItem {
   /// Creates a destination.
   NavItem({
-    required this.title,
+    required this.titleBuilder,
     required this.body,
     required this.icon,
     this.key,
@@ -15,8 +15,9 @@ class NavItem {
   /// Optional key used to find this destination.
   final Key? key;
 
-  /// Title shown in the app bar and navigation bar.
-  final String title;
+  /// Builds the title shown in the app bar and navigation bar. Resolved at
+  /// build time so a locale switch updates the labels.
+  final String Function(BuildContext context) titleBuilder;
 
   /// Page built for this destination.
   final Widget body;

@@ -13,9 +13,7 @@ const loadingIndicatorSize = 14.0;
 /// Success and warning colors used by the game UI.
 extension AppColorScheme on ColorScheme {
   /// Color for a win, a short time, or a submitted score.
-  Color get success => brightness == Brightness.light
-      ? const Color(0xFF28a745)
-      : const Color(0xFF28a745);
+  Color get success => const Color(0xFF28a745);
 
   /// Text color on [success].
   Color get onSuccess =>
@@ -25,10 +23,6 @@ extension AppColorScheme on ColorScheme {
   Color get warning => brightness == Brightness.light
       ? const Color(0x2FD3693C)
       : const Color(0xffce5b2d);
-
-  /// Text color on [warning].
-  Color get onWarning =>
-      brightness == Brightness.light ? Colors.white54 : Colors.white;
 }
 
 String? _fontFamily() => GoogleFonts.varelaRound().fontFamily;

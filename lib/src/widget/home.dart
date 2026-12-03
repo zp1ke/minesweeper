@@ -42,10 +42,9 @@ class HomeScreenState extends State<HomeScreen> implements EventListener {
   }
 
   void _createNavItems() {
-    final l10n = L10n.of(context);
     _navItems.addAll([
       NavItem(
-        title: l10n.appTitle,
+        titleBuilder: (context) => L10n.of(context).appTitle,
         body: BoardWidget(eventHandler: _eventHandler),
         icon: FontAwesomeIcons.chessBoard,
         actions: [
@@ -59,7 +58,7 @@ class HomeScreenState extends State<HomeScreen> implements EventListener {
       ),
       NavItem(
         key: _scoresKey,
-        title: l10n.scores,
+        titleBuilder: (context) => L10n.of(context).scores,
         body: ScoresWidget(eventHandler: _eventHandler),
         icon: FontAwesomeIcons.fireFlameSimple,
         actions: [
@@ -72,7 +71,7 @@ class HomeScreenState extends State<HomeScreen> implements EventListener {
         ],
       ),
       NavItem(
-        title: l10n.settings,
+        titleBuilder: (context) => L10n.of(context).settings,
         body: const SettingsWidget(),
         icon: FontAwesomeIcons.sliders,
       ),
@@ -90,7 +89,9 @@ class HomeScreenState extends State<HomeScreen> implements EventListener {
     },
     child: Scaffold(
       appBar: AppBar(
-        title: Text(_navItem?.title ?? L10n.of(context).appTitle),
+        title: Text(
+          _navItem?.titleBuilder(context) ?? L10n.of(context).appTitle,
+        ),
         actions: _navItem?.actions,
       ),
       body: _body(),

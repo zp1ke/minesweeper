@@ -50,13 +50,21 @@ class ScoresWidgetState extends ConsumerState<ScoresWidget>
       return;
     }
     _scoresIDs = await FirestoreService().fetchScoresIDs();
-    if (_scoresIDs!.isNotEmpty && _scoreID == null) {
-      final config = ref.read(AppProvider().configProvider).config;
-      _scoreID = _scoresIDs!.firstWhere(
-        (element) => element == config.boardData.boardStr,
-        orElse: () => _scoresIDs!.first,
-      );
+    if (_scoresIDs!.isEmpty) {
+      _scoreID = null;
+      return;
     }
+    // Drop a selection that is no longer on the server, so the dropdown value
+    // is always one of the items.
+    if (_scoreID != null && !_scoresIDs!.contains(_scoreID)) {
+      _scoreID = null;
+    }
+    _scoreID ??= _scoresIDs!.firstWhere(
+      (element) =>
+          element ==
+          ref.read(AppProvider().configProvider).config.boardData.boardStr,
+      orElse: () => _scoresIDs!.first,
+    );
   }
 
   Future<void> _loadList() async {
@@ -82,6 +90,7 @@ class ScoresWidgetState extends ConsumerState<ScoresWidget>
         }
       }
     } on FirebaseException {
+      // Expected offline/permission failures: shown in the UI, not reported.
       _failed = true;
       _scoresIDs = null;
     } on Object catch (error, stack) {

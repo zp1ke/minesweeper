@@ -38,15 +38,25 @@ class UserState extends ChangeNotifier {
     return user;
   }
 
-  /// Signs out and clears [user].
+  /// Signs out and clears [user]. Failures are recorded and never wedge the UI.
   Future<void> signOut() async {
     if (!processing) {
       processing = true;
       notifyListeners();
-      await AuthService().signOut();
-      user = null;
-      processing = false;
-      notifyListeners();
+      try {
+        await AuthService().signOut();
+        user = null;
+      } on Object catch (error, stack) {
+        await FirebaseCrashlytics.instance.recordError(
+          error,
+          stack,
+          reason: 'signOut',
+          printDetails: true,
+        );
+      } finally {
+        processing = false;
+        notifyListeners();
+      }
     }
   }
 }

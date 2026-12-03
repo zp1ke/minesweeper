@@ -13,6 +13,15 @@ void main() {
     expect(12.twoDigits(), '12');
   });
 
+  test('hour boundaries do not lose or invent an hour', () {
+    expect(3599.secondsFormatted(), '59:59');
+    expect(3600.secondsFormatted(), '01:00:00');
+    expect(3601.secondsFormatted(), '01:00:01');
+    expect(7199.secondsFormatted(), '01:59:59');
+    expect(7200.secondsFormatted(), '02:00:00');
+    expect(359999.secondsFormatted(), '99:59:59');
+  });
+
   test('same day ignores the clock', () {
     final morning = DateTime(2026, 11, 23, 1);
     final evening = DateTime(2026, 11, 23, 23, 59);

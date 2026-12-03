@@ -1,13 +1,13 @@
 /// Elapsed-time formatting for the board header and scores.
 extension AppInt on int {
-  /// This many seconds as `mm:ss` or `hh:mm:ss`.
+  /// This many seconds as `mm:ss`, or `hh:mm:ss` from one hour up.
   String secondsFormatted() {
+    final hours = this ~/ 3600;
+    final minutes = (this % 3600) ~/ 60;
     final seconds = this % 60;
-    final minutes = (this / 60) % 60;
-    final hours = this / 60 / 60;
-    final time = '${minutes.toInt().twoDigits()}:${seconds.twoDigits()}';
-    if (hours > 0.99) {
-      return '${hours.toInt().twoDigits()}:$time';
+    final time = '${minutes.twoDigits()}:${seconds.twoDigits()}';
+    if (hours > 0) {
+      return '${hours.twoDigits()}:$time';
     }
     return time;
   }

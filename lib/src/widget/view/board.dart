@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minezweeper/provider.dart';
@@ -53,10 +54,11 @@ class BoardWidgetState extends ConsumerState<BoardWidget>
     _board = Board(boardData: _config.boardData)
       ..setMines(_config.boardData.minesCount);
     widget.eventHandler.addListener(this);
-    Future.delayed(Duration.zero, _clearTimer);
+    Future.delayed(Duration.zero, _startTimer);
   }
 
-  void _clearTimer() {
+  /// Restarts the elapsed-time clock for a new game.
+  void _startTimer() {
     _timer?.cancel();
     _secondsStartedMs = DateTime.now().millisecondsSinceEpoch;
     _secondsElapsed = 0;
@@ -245,7 +247,7 @@ class BoardWidgetState extends ConsumerState<BoardWidget>
         _winner = null;
         _message = null;
         _scoreSubmitted = false;
-        _clearTimer();
+        _startTimer();
       });
     }
   }
@@ -261,7 +263,7 @@ class BoardWidgetState extends ConsumerState<BoardWidget>
     showDialog<void>(
       context: context,
       builder: (ctx) {
-        final l10n = L10n.of(context);
+        final l10n = L10n.of(ctx);
         return AlertDialog(
           title: Text(l10n.submitScore),
           content: Text(l10n.confirmToSubmitScore),
@@ -269,13 +271,13 @@ class BoardWidgetState extends ConsumerState<BoardWidget>
             TextButton(
               onPressed: () {
                 unawaited(_submitScore());
-                Navigator.of(context).pop();
+                Navigator.of(ctx).pop();
               },
               child: Text(l10n.ok),
             ),
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(ctx).pop();
               },
               child: Text(l10n.cancel),
             ),
@@ -286,41 +288,71 @@ class BoardWidgetState extends ConsumerState<BoardWidget>
   }
 
   Future<void> _submitScore() async {
+    if (_loading) {
+      return;
+    }
     setState(() {
       _loading = true;
     });
-    _scoreSubmitted = await GamingService().saveScore(
-      ref,
-      _secondsElapsed,
-      _config.boardData,
-    );
-    _loading = false;
-    if (mounted) {
-      setState(() {});
-      if (_scoreSubmitted) {
-        final scaffoldMessenger = ScaffoldMessenger.of(context);
-        final l10n = L10n.of(context);
-        final theme = Theme.of(context);
-        scaffoldMessenger
-          ..clearSnackBars()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n.scoreSubmitted,
-                style: TextStyle(
-                  color: theme.colorScheme.success,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              action: SnackBarAction(
-                label: l10n.check,
-                onPressed: () {
-                  widget.eventHandler.trigger(GameEvent.checkScores);
-                },
-              ),
-            ),
-          );
+    var failed = false;
+    try {
+      _scoreSubmitted = await GamingService().saveScore(
+        ref,
+        _secondsElapsed,
+        _config.boardData,
+      );
+    } on Object catch (error, stack) {
+      failed = true;
+      await FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        reason: 'submitScore',
+      );
+    } finally {
+      _loading = false;
+      if (mounted) {
+        setState(() {});
       }
+    }
+    if (!mounted) {
+      return;
+    }
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
+    scaffoldMessenger.clearSnackBars();
+    if (failed) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.scoreSubmitFailed,
+            style: TextStyle(
+              color: theme.colorScheme.error,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    if (_scoreSubmitted) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.scoreSubmitted,
+            style: TextStyle(
+              color: theme.colorScheme.success,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          action: SnackBarAction(
+            label: l10n.check,
+            onPressed: () {
+              widget.eventHandler.trigger(GameEvent.checkScores);
+            },
+          ),
+        ),
+      );
     }
   }
 }

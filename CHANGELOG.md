@@ -15,7 +15,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Nothing yet. Next Play upload must be newer than `1.2.0+11`.
+Working tree is `1.2.0+12`. Next Play upload must be newer than `1.2.0+11`.
+Fixes from `docs/code-review-2026-11.md`:
+
+### Fixed
+
+- A failed score submission no longer locks the board behind the loading
+  overlay. It shows an error snackbar and records the failure in Crashlytics.
+- Elapsed times near an hour boundary displayed wrong (a 59:59 game showed
+  `00:59:59`). Formatting is integer math now.
+- A failed Google sign-out no longer leaves the sign-in/out buttons
+  permanently disabled.
+- Corrupt saved settings (bad JSON, unknown theme or scheme name) fall back to
+  defaults instead of crashing startup.
+- Startup survives a settings-load or Firebase-init failure: the game runs
+  offline without scores instead of hanging on the splash.
+- A score board that disappears from Firestore no longer breaks the scores
+  dropdown.
+- App bar and navigation labels follow a locale switch without a restart.
+
+### Changed
+
+- Release builds use R8 (`isMinifyEnabled`, `isShrinkResources`) with
+  `android/app/proguard-rules.pro`. Needs a device pass before a Play upload.
+- Removed the unused Play Games manifest metadata and its project-id string.
+- Removed the dead `script/app_version.dart` and the unused `user`
+  localization key.
+- Dependencies refreshed (`material_ui` 1.12.0, `very_good_analysis` 11.1.0,
+  `google_sign_in_android` 7.2.20, and transitive packages).
 
 ---
 

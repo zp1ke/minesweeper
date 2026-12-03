@@ -57,6 +57,15 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // R8 code + resource shrinking. Requires a device pass of the
+            // release build (sign-in, scores, Crashlytics) before a Play
+            // upload; see docs/code-review-2026-11.md (L2).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

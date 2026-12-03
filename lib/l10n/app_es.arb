@@ -22,6 +22,7 @@
   "rowsSize": "Filas",
   "scores": "Puntajes",
   "scoresUnavailable": "No se pudieron cargar los puntajes.",
+  "scoreSubmitFailed": "No se pudo enviar el puntaje. Revisa tu conexión e inténtalo de nuevo.",
   "scoreSubmitted": "Puntaje enviado",
   "settings": "Ajustes",
   "signOut": "Salir",
@@ -40,7 +41,6 @@
     }
   },
   "toggleOnTapDescription": "Haciendo Tap en una celda la marcará como despejada y presionando unos segundos la explorará.",
-  "user": "Usuario",
   "version": "Versión",
   "yesterdayAt": "{count,plural, =1{Ayer a la {datetime}} other{Ayer a las {datetime}}}",
   "@yesterdayAt": {

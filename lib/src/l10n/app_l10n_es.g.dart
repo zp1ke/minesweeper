@@ -76,6 +76,10 @@ class L10nEs extends L10n {
   String get scoresUnavailable => 'No se pudieron cargar los puntajes.';
 
   @override
+  String get scoreSubmitFailed =>
+      'No se pudo enviar el puntaje. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get scoreSubmitted => 'Puntaje enviado';
 
   @override
@@ -107,9 +111,6 @@ class L10nEs extends L10n {
   @override
   String get toggleOnTapDescription =>
       'Haciendo Tap en una celda la marcará como despejada y presionando unos segundos la explorará.';
-
-  @override
-  String get user => 'Usuario';
 
   @override
   String get version => 'Versión';

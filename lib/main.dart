@@ -18,7 +18,13 @@ import 'package:minezweeper/theme.dart';
 void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  await AppProvider.create();
+  try {
+    // Load failures fall back to defaults inside create(); this outer guard
+    // only covers provider construction itself.
+    await AppProvider.create(rethrowOnError: true);
+  } on Object catch (_) {
+    await AppProvider.create(useDefaults: true);
+  }
 
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(() async* {
@@ -31,14 +37,21 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-  PlatformDispatcher.instance.onError = (error, stack) {
-    unawaited(
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
-    return true;
-  };
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+      );
+      return true;
+    };
+  } on Object catch (error, stack) {
+    // Without Firebase the app still plays; scores and crash reports are off.
+    debugPrint('Firebase.initializeApp failed: $error\n$stack');
+  }
 
   runApp(const ProviderScope(child: App()));
 }

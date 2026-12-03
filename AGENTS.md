@@ -130,10 +130,16 @@ Patterns:
   Kotlin 2.4.20 / Java 17 bytecode / JDK 21 to run Gradle. Debug APK builds with
   `mise x -- flutter build apk --debug`.
 - Dead Android Compose, the stale Compose compiler extension, Health Connect, and
-  multidex were removed. Nothing in the app used them. The Play Games app id is
-  still in the manifest and strings; the app does not send scores to Play Games.
-  Leave it until a store upload. The privacy policy is
-  https://sp1ke.dev/minesweeper and describes the build currently on Play.
+  multidex were removed. Nothing in the app used them. The Play Games app id
+  was removed from the manifest in `1.2.0+12`; the shipped `1.2.0+11` still
+  has it, and https://sp1ke.dev/minesweeper describes the shipped build until
+  the next upload.
+- Release builds run R8 (`isMinifyEnabled` + `isShrinkResources` in
+  `android/app/build.gradle.kts`, rules in `android/app/proguard-rules.pro`).
+  A release build needs a device pass before each Play upload. After a
+  `google_sign_in_android` bump, a stale `build/` can fail javac with
+  "cannot find symbol GoogleSignInPlugin" — build the plugin module once or
+  clean.
 - Source `AndroidManifest.xml` declares only `INTERNET`. A debug APK merge also
   pulls normal permissions from Firebase and Google Sign-In:
   `ACCESS_NETWORK_STATE`, `USE_BIOMETRIC`, `USE_FINGERPRINT` (androidx.biometric

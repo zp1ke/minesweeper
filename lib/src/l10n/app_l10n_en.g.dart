@@ -76,6 +76,10 @@ class L10nEn extends L10n {
   String get scoresUnavailable => 'Could not load scores.';
 
   @override
+  String get scoreSubmitFailed =>
+      'Could not submit the score. Check your connection and try again.';
+
+  @override
   String get scoreSubmitted => 'Score submitted';
 
   @override
@@ -101,9 +105,6 @@ class L10nEn extends L10n {
   @override
   String get toggleOnTapDescription =>
       'Tapping a cell will mark it as clear and long pressing a cell will explore it.';
-
-  @override
-  String get user => 'User';
 
   @override
   String get version => 'Version';

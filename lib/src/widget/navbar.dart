@@ -30,7 +30,10 @@ class NavBar extends StatelessWidget {
       onDestinationSelected: onChangeIndex,
       destinations: [
         for (final item in navItems)
-          NavigationDestination(icon: FaIcon(item.icon), label: item.title),
+          NavigationDestination(
+            icon: FaIcon(item.icon),
+            label: item.titleBuilder(context),
+          ),
       ],
     );
   }
